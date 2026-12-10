@@ -13,6 +13,8 @@ on:
         options:
           - fintlabs-no
           - ofk-no
+          - bfk-no
+          - afk-no
 
 env:
   REGISTRY: ghcr.io

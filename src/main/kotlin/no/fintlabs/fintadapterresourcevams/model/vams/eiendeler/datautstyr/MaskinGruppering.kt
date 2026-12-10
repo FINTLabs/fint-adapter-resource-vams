@@ -1,7 +1,6 @@
 package no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.datautstyr
 
 import no.fintlabs.fintadapterresourcevams.model.vams.Timestamp
-import no.fintlabs.fintadapterresourcevams.model.vams.getIdentifikatorLinkOrNull
 import no.fintlabs.fintadapterresourcevams.model.vams.getNonBlankLinkOrNull
 import no.fintlabs.fintadapterresourcevams.model.vams.getSystemIdLinkOrNull
 import no.novari.fint.model.felles.kompleksedatatyper.Identifikator
