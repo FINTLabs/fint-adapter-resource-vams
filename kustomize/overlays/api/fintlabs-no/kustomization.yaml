@@ -16,6 +16,10 @@ patches:
       - op: replace
         path: "/spec/orgId"
         value: "fintlabs.no"
+      - op: add
+        path: "/spec/imagePullSecrets"
+        value:
+          - ghcr
   - target:
       kind: ConfigMap
       name: fint-adapter-resource-vams
