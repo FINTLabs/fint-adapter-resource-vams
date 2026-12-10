@@ -8,7 +8,6 @@ import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.datautstyr.Maski
 import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.datautstyr.MaskinGruppering
 import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.datautstyr.Maskinvare
 import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.kodeverk.MaskinvareKategori
-import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.kodeverk.MaskinvareKategoriReferences
 import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.kodeverk.Plattform
 import no.fintlabs.fintadapterresourcevams.model.vams.eiendeler.kodeverk.Status
 import no.novari.fint.model.resource.ressurs.datautstyr.DigitalEnhetResource
@@ -27,18 +26,15 @@ class ModelConvertionTests {
     @Test
     fun `VAMS hardware 13622 sends PC enhetstype by system ID`() {
         val mapper = JsonMapper.builder().build()
-        val categoryType = mapper.typeFactory.constructParametricType(ResourceCollection::class.java, MaskinvareKategori::class.java)
         val hardwareType = mapper.typeFactory.constructParametricType(ResourceCollection::class.java, Maskinvare::class.java)
-        val categories: ResourceCollection<MaskinvareKategori> = mapper.readValue(fixture("MaskinvareKategoriSample.json"), categoryType)
         val hardware: ResourceCollection<Maskinvare> = mapper.readValue(fixture("Maskinvare13622.json"), hardwareType)
 
-        val categoryReferences = MaskinvareKategoriReferences(categories.embedded.entries)
         val maskinvare = hardware.embedded.entries.single()
         val inputJson = jacksonObjectMapper().readTree(mapper.writeValueAsString(maskinvare))
         assertEquals("13622", inputJson["systemId"]["identifikatorverdi"].asText())
-        assertEquals("1", inputJson["_links"]["maskinvarekategori"][0]["href"].asText().substringAfterLast("/"))
+        assertEquals("5", inputJson["_links"]["maskinvarekategori"][0]["href"].asText().substringAfterLast("/"))
 
-        val resource = requireNotNull(maskinvare.toFintModel(categoryReferences))
+        val resource = requireNotNull(maskinvare.toFintModel())
         val entry = SyncPageEntry.of(resource.systemId.identifikatorverdi, resource)
         val json = jacksonObjectMapper().readTree(mapper.writeValueAsString(entry))
 
@@ -51,12 +47,10 @@ class ModelConvertionTests {
     @Test
     fun `production JSON mapper retains VAMS category links`() {
         val mapper = JsonMapper.builder().build()
-        val categoryType = mapper.typeFactory.constructParametricType(ResourceCollection::class.java, MaskinvareKategori::class.java)
         val hardwareType = mapper.typeFactory.constructParametricType(ResourceCollection::class.java, Maskinvare::class.java)
-        val categories: ResourceCollection<MaskinvareKategori> = mapper.readValue(fixture("MaskinvareKategoriSample.json"), categoryType)
         val hardware: ResourceCollection<Maskinvare> = mapper.readValue(fixture("MaskinvareMock.json"), hardwareType)
 
-        val resource = requireNotNull(hardware.embedded.entries[0].toFintModel(MaskinvareKategoriReferences(categories.embedded.entries)))
+        val resource = requireNotNull(hardware.embedded.entries[0].toFintModel())
         assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/5", resource.enhetstype.single().href)
     }
 
@@ -68,7 +62,7 @@ class ModelConvertionTests {
 
         assertEquals(2, maskinvare.size)
 
-        val completeRecord: DigitalEnhetResource = requireNotNull(maskinvare[0].toFintModel(categoryReferences()))
+        val completeRecord: DigitalEnhetResource = requireNotNull(maskinvare[0].toFintModel())
         assertEquals("3d4abd58-84b6-46a6-9d45-dae7861116e7", completeRecord.dataobjektId.identifikatorverdi)
         assertEquals("OPCPF17SPGD", completeRecord.navn)
         assertEquals("PF17SPGD", completeRecord.serienummer)
@@ -87,7 +81,7 @@ class ModelConvertionTests {
         assertEquals("\${ressurs.kodeverk.plattform}/systemid/1000", completeRecord.plattform.single().href)
         assertEquals("\${ressurs.kodeverk.status}/systemid/9", completeRecord.status.single().href)
 
-        assertNull(maskinvare[1].toFintModel(categoryReferences()))
+        assertNull(maskinvare[1].toFintModel())
     }
 
     @Test
@@ -99,7 +93,7 @@ class ModelConvertionTests {
                 .iterator()
                 .next()
 
-        val enhetsgruppe: EnhetsgruppeResource = requireNotNull(maskingruppering.toFintModel(categoryReferences()))
+        val enhetsgruppe: EnhetsgruppeResource = requireNotNull(maskingruppering.toFintModel())
         assertEquals("MaskinGruppe_", enhetsgruppe.navn)
         assertEquals("1234", enhetsgruppe.systemId.identifikatorverdi)
         assertEquals(
@@ -118,46 +112,47 @@ class ModelConvertionTests {
 
         assertEquals(3, maskingruppering.size)
 
-        assertNull(maskingruppering[0].toFintModel(categoryReferences()))
-        assertNotNull(maskingruppering[1].toFintModel(categoryReferences()))
-        assertNotNull(maskingruppering[2].toFintModel(categoryReferences()))
+        assertNull(maskingruppering[0].toFintModel())
+        assertNotNull(maskingruppering[1].toFintModel())
+        assertNotNull(maskingruppering[2].toFintModel())
     }
 
     @Test
-    fun `category links prefer code when a code and system ID collide`() {
+    fun `category link uses system ID even when it matches another category code`() {
         val json: ResourceCollection<Maskinvare> =
-            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/1", "systemId/5"))
+            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json"))
 
-        val resource = requireNotNull(json.embedded.entries[0].toFintModel(categoryReferences()))
-        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/1075", resource.enhetstype.single().href)
+        val resource = requireNotNull(json.embedded.entries[0].toFintModel())
+        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/5", resource.enhetstype.single().href)
         val publishedJson = jacksonObjectMapper().readTree(jacksonObjectMapper().writeValueAsString(resource))
-        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/1075", publishedJson["_links"]["enhetstype"][0]["href"].asText())
+        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/5", publishedJson["_links"]["enhetstype"][0]["href"].asText())
     }
 
     @Test
     fun `category link still accepts an unambiguous system ID`() {
         val json: ResourceCollection<Maskinvare> =
-            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/1", "systemId/86"))
+            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/5", "systemId/86"))
 
-        val resource = requireNotNull(json.embedded.entries[0].toFintModel(categoryReferences()))
+        val resource = requireNotNull(json.embedded.entries[0].toFintModel())
         assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/86", resource.enhetstype.single().href)
     }
 
     @Test
-    fun `category code resolves to its system ID`() {
+    fun `category link uses its ID without code lookup`() {
         val json: ResourceCollection<Maskinvare> =
-            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/1", "systemId/2"))
+            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/5", "systemId/2"))
 
-        val resource = requireNotNull(json.embedded.entries[0].toFintModel(categoryReferences()))
-        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/86", resource.enhetstype.single().href)
+        val resource = requireNotNull(json.embedded.entries[0].toFintModel())
+        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/2", resource.enhetstype.single().href)
     }
 
     @Test
-    fun `unknown category link does not create a dangling reference`() {
+    fun `category link maps directly without a category lookup`() {
         val json: ResourceCollection<Maskinvare> =
-            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/1", "systemId/999"))
+            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/5", "systemId/999"))
 
-        assertNull(json.embedded.entries[0].toFintModel(categoryReferences()))
+        val resource = requireNotNull(json.embedded.entries[0].toFintModel())
+        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/999", resource.enhetstype.single().href)
     }
 
     @Test
@@ -195,17 +190,10 @@ class ModelConvertionTests {
     }
 
     @Test
-    fun `maskinvareKategori uses code as system ID when system ID is missing`() {
+    fun `maskinvareKategori requires system ID even when code is present`() {
         val category = MaskinvareKategori(kode = "6", navn = "Annet")
 
-        val resource = requireNotNull(category.toFintModel())
-        assertEquals("6", resource.systemId.identifikatorverdi)
-        assertEquals("6", resource.kode)
-
-        val json: ResourceCollection<Maskinvare> =
-            jacksonObjectMapper().readValue(fixture("MaskinvareMock.json").replace("systemId/1", "systemId/6"))
-        val linkedResource = requireNotNull(json.embedded.entries[0].toFintModel(MaskinvareKategoriReferences(listOf(category))))
-        assertEquals("\${ressurs.kodeverk.enhetstype}/systemid/6", linkedResource.enhetstype.single().href)
+        assertNull(category.toFintModel())
     }
 
     @Test
@@ -240,9 +228,4 @@ class ModelConvertionTests {
 
     private fun fixture(name: String): String =
         requireNotNull(javaClass.getResource("/fixtures/$name")) { "Missing test fixture: $name" }.readText()
-
-    private fun categoryReferences(): MaskinvareKategoriReferences {
-        val json: ResourceCollection<MaskinvareKategori> = jacksonObjectMapper().readValue(fixture("MaskinvareKategoriSample.json"))
-        return MaskinvareKategoriReferences(json.embedded.entries)
-    }
 }

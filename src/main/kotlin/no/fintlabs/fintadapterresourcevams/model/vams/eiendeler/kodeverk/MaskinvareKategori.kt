@@ -18,11 +18,7 @@ data class MaskinvareKategori(
     fun toFintModel(): EnhetstypeResource? {
         val validKode = kode?.takeIf { it.isNotBlank() }
         val validName = navn?.takeIf { it.isNotBlank() }
-        val validSystemId =
-            systemId?.takeIf { !it.identifikatorverdi.isNullOrBlank() }
-                ?: validKode?.let { fallbackKode ->
-                    Identifikator().apply { identifikatorverdi = fallbackKode }
-                }
+        val validSystemId = systemId?.takeIf { !it.identifikatorverdi.isNullOrBlank() }
 
         if (validSystemId == null || validKode == null || validName == null) {
             log.warn(
