@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/CD.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/github-script@v9.0.0'
-        - 'actions/setup-java@v5.7.0'
+        - 'actions/setup-java@v6.3.0'
         - 'azure/aks-set-context@v5.0.1'
         - 'azure/k8s-artifact-substitute@v2.0.0'
         - 'azure/k8s-bake@v4.1.1'
@@ -18,7 +18,7 @@ workflows:
         - 'docker/metadata-action@v6.2.0'
     '.github/workflows/CI.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-java@v5.7.0'
+        - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'gradle/actions@v5.0.2'
     '.github/workflows/MD.yaml':
@@ -44,9 +44,9 @@ dependencies:
         commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
         owner_id: 44036562
         repo_id: 205262760
-    'actions/setup-java@v5.7.0':
-        ref: 'v5.7.0'
-        commit: 'sha1-b6effb05e454b25005698d916606bdc6ffcbf961'
+    'actions/setup-java@v6.3.0':
+        ref: 'v6.3.0'
+        commit: 'sha1-d1374f8ac74474200d16ef8ecee22c7ae7a51880'
         owner_id: 44036562
         repo_id: 196057608
     'actions/upload-artifact@v7.0.2':
