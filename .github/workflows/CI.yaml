@@ -27,7 +27,7 @@ jobs:
           cache: gradle
 
       - name: Gradle wrapper validation
-        uses: gradle/actions/wrapper-validation@v5.0.2
+        uses: gradle/actions/wrapper-validation@v6.5.0
 
       - name: Build with Gradle
         run: ./gradlew build --no-daemon
