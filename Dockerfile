@@ -9,10 +9,8 @@ RUN ./gradlew --version
 COPY src ./src
 RUN ./gradlew bootJar --no-daemon
 
-FROM gcr.io/distroless/java25-debian13:latest@sha256:954d156a5bc4f3a7ccd53b2e07cb7b246f50a0ccd77713a7fb735e8d86432815
-
+FROM ghcr.io/novariiks/java:25@sha256:28dcaa1cbe8b61eef3680cc65b6bb8747390d953b0f5ca665b4aa17353998601
 WORKDIR /app
 COPY --from=builder /workspace/build/libs/*.jar /app/app.jar
 
-USER nonroot:nonroot
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

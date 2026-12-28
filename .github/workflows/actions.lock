@@ -20,6 +20,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/upload-artifact@v7.0.2'
+        - 'docker/build-push-action@v7.4.0'
+        - 'docker/login-action@v4.8.0'
         - 'gradle/actions@v6.5.0'
     '.github/workflows/MD.yaml':
         - 'actions/checkout@v7.0.1'
