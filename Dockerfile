@@ -9,7 +9,7 @@ RUN ./gradlew --version
 COPY src ./src
 RUN ./gradlew bootJar --no-daemon
 
-FROM ghcr.io/novariiks/java:25@sha256:28dcaa1cbe8b61eef3680cc65b6bb8747390d953b0f5ca665b4aa17353998601
+FROM ghcr.io/novariiks/java:27@sha256:7d2507ee06239137e3eca7c6ae8061e406ceed3c54fa3460bd161aef9fcf73c5
 WORKDIR /app
 COPY --from=builder /workspace/build/libs/*.jar /app/app.jar
 
